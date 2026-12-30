@@ -31,7 +31,7 @@ small{color:var(--mute)}
 .goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .goal .bar{background:var(--line)}
 label{display:block;font-size:.85rem;color:var(--mute)}label input{width:100%}
-:root:root:root{color-scheme:dark;--bg:#0b3d26;--card:#114a30;--ink:#fff;--mute:#bcd8c8;--leaf:#2e8b57;--line:#2f6e4d}html,body{touch-action:pan-x pan-y;overflow-x:hidden}input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:44px}li.high,li.high small{color:#ff9d94}</style>
+:root:root:root{color-scheme:dark;--bg:#0b3d26;--card:#114a30;--ink:#fff;--mute:#bcd8c8;--leaf:#2e8b57;--line:#2f6e4d}html,body{touch-action:pan-x pan-y;overflow-x:hidden}input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:44px}li.high,li.high small{color:#ff9d94}.water{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 18px;margin-top:12px;min-height:128px}.water>*{position:relative}.water>#wfill{position:absolute;left:0;right:0;bottom:0;height:0;background:#5fd3b566;transition:height .4s}#wfill svg{position:absolute;bottom:100%;left:0;width:100%;height:14px;fill:#5fd3b566}#wval{font-size:2rem}.wtop{display:flex;justify-content:space-between;align-items:center;font-weight:700}</style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="തീറ്റ"><meta name="theme-color" content="#1f6b3f">
 </head>
 <body>
@@ -53,6 +53,9 @@ label{display:block;font-size:.85rem;color:var(--mute)}label input{width:100%}
 <div class="tabs" id="tabs"></div>
 <p id="alert" role="alert" hidden></p>
 <section class="leaf" id="calCard"><div><b id="cal">0</b> kcal</div><div class="bar"><i id="calBar"></i></div><div id="left"></div><div id="protein"></div></section>
+<section class="water"><div id="wfill"><svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M0 8Q12 0 25 8T50 8T75 8T100 8V14H0Z"/></svg></div>
+<div class="wtop"><span>💧 Water</span><span><button id="wless" aria-label="Remove 250 ml">−250</button> <button id="wmore">+250 ml</button></span></div>
+<div><b id="wval">0 L</b> / 2.5 L</div><small id="wpct" style="color:inherit"></small></section>
 <h2>Add food</h2>
 <div class="tabs" id="meals"></div>
 <label>Date<input id="date" type="date"></label>
@@ -134,6 +137,7 @@ $('left').textContent=c<=lim?(lim-c)+' kcal left (limit '+lim+')':(c-lim)+' kcal
 const pr=psum(f),over=[];if(c>lim)over.push('Calories over by '+(c-lim)+' kcal');if(pr>62)over.push('Protein over by '+(pr-62)+' g');
 $('protein').textContent='Protein: '+pr+' g of 62 g';$('alert').hidden=!over.length;$('alert').textContent=over.length?'⚠ '+over.join('. '):'';$('calCard').className=over.length?'leaf over':'leaf';
 ul.textContent='';if(!f.length)item(ul,'No food added yet.','');[...MEALS,'Other'].forEach((t,i)=>{const g=f.filter(x=>(x.meal??4)===i);if(!g.length)return;item(ul,t,sum(g)+' kcal, '+psum(g)+' g protein','head');g.forEach(x=>entry(ul,k,'f',x,' kcal'))});
+const w=db.days[k]?.w||0,wp=Math.round(w/25);$('wval').textContent=(w/1000)+' L';$('wpct').textContent=wp+'% completed · Daily goal 2.5 L';$('wfill').style.height=Math.min(100,wp)*.85+'%';
 const lost=db.start&&db.now?Math.round((db.start-db.now)*10)/10:0;
 $('goalText').textContent=db.start&&db.now?lost+' kg lost of 10 kg':'Enter your weight to see progress.';
 $('goalBar').style.width=Math.max(0,Math.min(100,lost*10))+'%'}
@@ -165,6 +169,7 @@ if($('food').value.trim()===n&&!$('kcal').value&&x.kcal!=null){$('kcal').value=M
 catch(e){say('Could not estimate. Type the calories.')}};
 $('food').onchange=()=>{const n=$('food').value;setTimeout(()=>{if($('food').value===n)$('kcal').onfocus()},500)};
 document.addEventListener?.('gesturestart',e=>e.preventDefault());
+const water=n=>{const d=at(toKey(iso(ago(sel))));d.w=Math.max(0,(d.w||0)+n);save();draw()};$('wmore').onclick=()=>water(250);$('wless').onclick=()=>water(-250);
 $('addFood').onclick=()=>add('food','kcal','f');
 $('addMoney').onclick=()=>add('what','amt','m');
 ['start','now','limit'].forEach(k=>{$(k).value=db[k];$(k).onchange=e=>{db[k]=e.target.value;save();draw()}});
